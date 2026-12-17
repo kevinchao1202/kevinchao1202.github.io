@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://kevinchao1202.github.io/zhaoshichuan/sitemap.xml
