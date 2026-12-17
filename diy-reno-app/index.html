@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>自己當統包</title>
+<meta name="claude:search" content="一個給自己當統包翻修老屋用的手機 app 雛形。可以建立翻修專案，依工種列出預估與實際花費，排工序順序，記錄訂金、期款、尾款，並管理各工種師傅的電話與 LINE。紅磚色標題列、磨石子白底，像一本隨身的工地記事本。">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#a3392a">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f7f5f2,#15110f);--card:light-dark(#fff,#221b18);--ink:light-dark(#1d1714,#f3ece6);--mute:light-dark(#6d625b,#b3a69c);
+--line:light-dark(#e6dfd8,#3a302b);--brick:light-dark(#a3392a,#c9503d);--tile:light-dark(#22698c,#5aa7cc);--sun:#f2b705;
+--ok:light-dark(#2e7d4f,#6cc596);--warn:light-dark(#b25d00,#f0a24a);--bad:light-dark(#b3261e,#ff8a80)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip;padding-bottom:84px}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+header{background:var(--brick);color:#fff;position:relative;overflow:hidden}
+header .in{max-width:760px;margin:auto;padding:18px 16px 16px;position:relative;z-index:1}
+header svg.grille{position:absolute;right:-10px;top:-6px;height:130%;opacity:.28;z-index:0}
+h1{font-size:30px;line-height:1.1;margin:0;font-weight:900}
+.sub{opacity:.9;font-size:14px;margin-top:4px}
+.chip-s{display:inline-block;font-size:12px;background:rgba(255,255,255,.18);border-radius:99px;padding:2px 10px;margin-top:8px}
+main{max-width:760px;margin:auto;padding:14px 16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.sp{flex:1}
+.muted{color:var(--mute);font-size:14px}
+.big{font-size:26px;font-weight:900;line-height:1.1}
+.btn{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);padding:8px 14px;font-weight:500}
+.btn.pri{background:var(--tile);border-color:var(--tile);color:#fff}
+.btn.dang{color:var(--bad);border-color:var(--bad)}
+.btn.sm{min-height:36px;padding:4px 10px;font-size:14px}
+a.btn{text-decoration:none;display:inline-flex;align-items:center}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none}
+.tabs button{flex:none;min-height:40px;border-radius:99px;border:1px solid var(--line);background:var(--card);padding:6px 14px}
+.tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.bar{height:10px;border-radius:5px;background:var(--line);overflow:hidden;position:relative}
+.bar i{position:absolute;left:0;top:0;bottom:0;background:var(--tile);border-radius:5px}
+.bar i.over{background:var(--bad)}
+.bar b{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ink)}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px}
+.stat .k{font-size:13px;color:var(--mute)}
+.stat .v{font-size:20px;font-weight:700}
+.list{list-style:none;margin:0;padding:0}
+.list li{display:flex;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.list li:first-child{border-top:0}
+.tag{display:inline-block;font-size:12px;border-radius:6px;padding:1px 8px;background:light-dark(#efe7df,#3a302b);white-space:nowrap}
+.st{min-height:36px;border-radius:99px;border:0;padding:4px 12px;font-size:13px;font-weight:700;white-space:nowrap}
+.st.s0{background:var(--line)}.st.s1{background:var(--sun);color:#1d1714}.st.s2{background:var(--ok);color:#fff}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.pos{color:var(--ok)}.neg{color:var(--bad)}
+h2{font-size:20px;margin:6px 0 10px}
+h3{font-size:16px;margin:0}
+.trade-h{display:flex;justify-content:space-between;font-weight:700;margin:14px 0 4px;font-size:15px}
+nav.bot{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:center;gap:4px;padding:6px 8px calc(6px + env(safe-area-inset-bottom));z-index:5}
+nav.bot button{flex:1;max-width:220px;min-height:52px;border:0;background:none;border-radius:10px;font-weight:700;color:var(--mute)}
+nav.bot button[aria-current=page]{color:var(--brick);background:light-dark(#f6e6e2,#3a221d)}
+.fab{position:fixed;right:18px;bottom:84px;z-index:6;width:58px;height:58px;border-radius:50%;border:0;background:var(--brick);color:#fff;font-size:30px;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+.sheet{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center;z-index:10}
+.sheet[hidden]{display:none}
+.sheet form{background:var(--card);width:100%;max-width:560px;max-height:90vh;overflow:auto;border-radius:18px 18px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom))}
+label{display:block;font-size:14px;color:var(--mute);margin:10px 0 4px}
+input,select,textarea{width:100%;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:8px 10px;font-size:16px}
+textarea{min-height:90px}
+.cbx{display:flex;align-items:center;gap:8px;color:var(--ink);font-size:16px}
+.cbx input{width:24px;min-height:24px;height:24px}
+.empty{text-align:center;padding:30px 10px}
+.toast{position:fixed;left:50%;bottom:150px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 16px;border-radius:99px;font-size:14px;z-index:20}
+.toast[hidden]{display:none}
+.pc{display:block;text-align:start;width:100%;font:inherit}
+@media (prefers-reduced-motion:no-preference){.sheet form{animation:up .18s ease-out}@keyframes up{from{transform:translateY(30px);opacity:.5}}}
+</style>
+</head>
+<body>
+<header><svg class="grille" viewBox="0 0 120 120" aria-hidden="true" fill="none" stroke="#fff" stroke-width="3"><rect x="4" y="4" width="112" height="112"/><circle cx="60" cy="60" r="22"/><circle cx="60" cy="60" r="8"/><path d="M60 4v34M60 82v34M4 60h34M82 60h34"/><path d="M20 20c10 0 18 8 18 18M100 20c-10 0-18 8-18 18M20 100c10 0 18-8 18-18M100 100c-10 0-18-8-18-18"/><path d="M4 30c14 0 26-12 26-26M116 30c-14 0-26-12-26-26M4 90c14 0 26 12 26 26M116 90c-14 0-26 12-26 26"/></svg>
+<div class="in"><div id="hd"><h1>自己當統包</h1><div class="sub">老屋翻修的預算、工序、付款和師傅，都在這裡</div></div><span class="chip-s" id="sync">載入中…</span></div></header>
+<main id="app"><p class="muted">載入中…</p></main>
+<button class="fab" id="fab" aria-label="新增" hidden>＋</button>
+<nav class="bot"><button id="n-home" aria-current="page">專案</button><button id="n-people">師傅通訊錄</button><button id="n-more">備份</button></nav>
+<div class="sheet" id="sheet" hidden><form id="sf"></form></div>
+<div class="toast" id="toast" hidden></div>
+<script>
+{
+const TRADES=['設計/申請','拆除','防水抓漏','結構補強','水電','泥作','鋁窗門','木作','油漆','鐵工','系統櫃','廚具','衛浴','冷氣','燈具','清潔','其他'];
+const STAT=['未開始','進行中','完成'];
+const KINDS=['訂金','期款','尾款','追加'];
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const nt=n=>'$'+Math.round(+n||0).toLocaleString('zh-TW');
+const uid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const addDays=(s,n)=>{const [y,m,d]=s.split('-').map(Number);const t=new Date(y,m-1,d+n);return t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0')};
+
+let S={projects:{},contacts:{}};
+let ui={view:'home',pid:null,tab:'總覽',trade:'全部',q:''};
+let ready=false,mode='local',col=null,base='',db=null;
+
+/* ---------- storage ---------- */
+const LK='diy-reno-v1';
+const LOCALMSG=window.Capacitor?'資料存在這台手機':'資料存在這台手機的瀏覽器';
+function localLoad(){try{const j=JSON.parse(localStorage.getItem(LK)||'null');if(j&&j.projects)S=j}catch(e){}}
+function localSave(){try{localStorage.setItem(LK,JSON.stringify(S))}catch(e){}}
+const timers={};
+function save(kind,id){
+  if(mode==='local'){localSave();return}
+  clearTimeout(timers[id]);
+  timers[id]=setTimeout(()=>{
+    const obj=kind==='p'?S.projects[id]:S.contacts[id];
+    const ref=db.doc(base+'/'+id);
+    (obj?ref.set({...obj,kind}):ref.delete()).catch(()=>toast('存檔失敗，請稍後再試'));
+  },400);
+}
+function setSync(t){$('sync').textContent=t}
+
+async function boot(){
+  render();
+  let done=false;
+  const fallback=msg=>{if(done)return;done=true;mode='local';localLoad();ready=true;setSync(msg);render()};
+  const timer=setTimeout(()=>fallback('連不上雲端，資料先存在這台手機'),10000);
+  try{
+    const [d,u]=await Promise.all([claude?.use?.('db'),claude?.use?.('user')]);
+    if(!d||!u){clearTimeout(timer);fallback(LOCALMSG);return}
+    const id=await u.id();
+    if(!id){clearTimeout(timer);fallback(LOCALMSG);return}
+    db=d;base='data/users/'+id;col=db.collection(base);
+    col.onSnapshot(snap=>{
+      if(snap.metadata&&snap.metadata.fromCache&&!snap.docs.length&&!ready)return;
+      clearTimeout(timer);
+      if(done&&mode==='local')return;
+      done=true;mode='db';
+      const P={},C={};
+      for(const doc of snap.docs){const v=doc.data();if(!v||!v.id)continue;const o={...v};delete o.kind;(v.kind==='c'?C:P)[v.id]=o}
+      const editing=!$('sheet').hidden;
+      S={projects:P,contacts:C};ready=true;setSync('已存到你的帳號，換裝置也看得到');
+      if(!editing)render();
+    },()=>{clearTimeout(timer);fallback('雲端讀取失敗，資料先存在這台手機')});
+  }catch(e){clearTimeout(timer);fallback(LOCALMSG)}
+}
+
+/* ---------- sample ---------- */
+function loadSample(){
+  const c=(name,trade,phone,note)=>{const id=uid('c');S.contacts[id]={id,name,trade,phone,line:'',note};save('c',id);return id};
+  const k={
+    拆除:c('林師傅','拆除','0912-000-001','含清運，要先跟管委會借電梯'),
+    水電:c('陳師傅','水電','0912-000-002','老屋電線全換，負責申請增設電表'),
+    防水抓漏:c('黃師傅','防水抓漏','0912-000-003','浴室和頂樓都做'),
+    泥作:c('吳師傅','泥作','0912-000-004','做粉光、貼磚'),
+    鋁窗門:c('張老闆','鋁窗門','0912-000-005','氣密窗，訂料約兩週'),
+    木作:c('李師傅','木作','0912-000-006','天花板、電視牆'),
+    油漆:c('王師傅','油漆','0912-000-007',''),
+    廚具:c('鄭小姐','廚具','0912-000-008','廚具行業務'),
+  };
+  const id=uid('p'),t=today();
+  const it=(trade,name,est,act)=>({id:uid('i'),trade,name,est,act,contact:k[trade]||'',note:''});
+  const items=[
+    it('拆除','全室拆除＋清運',80000,85000),it('防水抓漏','浴室＋陽台防水',60000,60000),
+    it('水電','全室電線管路更新',180000,195000),it('水電','冷熱水管換不鏽鋼',70000,0),
+    it('泥作','地坪整平、浴室貼磚',200000,0),it('鋁窗門','氣密窗 6 樘',150000,0),
+    it('木作','客廳天花板＋電視牆',180000,0),it('油漆','全室批土油漆',80000,0),
+    it('廚具','一字型廚具 240cm',120000,0),it('衛浴','馬桶、面盆、龍頭',60000,0),it('清潔','完工細清',15000,0)];
+  const sg=(name,trade,status,a,b)=>({id:uid('s'),name,trade,status,start:addDays(t,a),end:addDays(t,b),contact:k[trade]||''});
+  const stages=[
+    sg('丈量、確認平面圖','設計/申請',2,-30,-20),sg('拆除＋清運','拆除',2,-14,-8),
+    sg('水電配管（先打牆）','水電',1,-6,6),sg('防水層','防水抓漏',0,7,10),
+    sg('泥作打底、貼磚','泥作',0,11,25),sg('安裝鋁窗','鋁窗門',0,26,28),
+    sg('木作天花、櫃體','木作',0,29,42),sg('油漆','油漆',0,43,52),
+    sg('廚具、衛浴設備安裝','廚具',0,53,56),sg('燈具、開關面板','水電',0,57,58),
+    sg('細清、驗收','清潔',0,59,61)];
+  const py=(trade,label,kind,amount,due,paid)=>({id:uid('y'),contact:k[trade]||'',label,kind,amount,due:addDays(t,due),paid});
+  const pays=[
+    py('拆除','拆除清運','尾款',85000,-7,true),py('水電','水電工程','訂金',60000,-6,true),
+    py('水電','水電工程','期款',70000,6,false),py('鋁窗門','氣密窗下訂','訂金',45000,3,false),
+    py('木作','木作工程','訂金',50000,25,false)];
+  S.projects[id]={id,name:'範例：40 年老公寓翻修',address:'30 坪、三房兩廳',budget:1300000,start:addDays(t,-30),items,stages,pays,created:Date.now()};
+  save('p',id);ui.view='proj';ui.pid=id;ui.tab='總覽';render();toast('已載入範例專案，可以直接改');
+}
+
+/* ---------- helpers ---------- */
+const cname=id=>S.contacts[id]?S.contacts[id].name:'';
+const P=()=>S.projects[ui.pid];
+function sums(p){
+  const est=p.items.reduce((a,b)=>a+(+b.est||0),0);
+  const act=p.items.reduce((a,b)=>a+(+b.act||0),0);
+  const proj=p.items.reduce((a,b)=>a+(+(b.act||b.est)||0),0);
+  const paid=p.pays.filter(x=>x.paid).reduce((a,b)=>a+(+b.amount||0),0);
+  const unpaid=p.pays.filter(x=>!x.paid).reduce((a,b)=>a+(+b.amount||0),0);
+  const done=p.stages.filter(s=>s.status==2).length;
+  return{est,act,proj,paid,unpaid,done,n:p.stages.length};
+}
+function toast(t){const e=$('toast');e.textContent=t;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>e.hidden=true,2200)}
+function callBtns(c){
+  if(!c)return'';
+  let h='';
+  if(c.phone)h+=`<a class="btn sm" href="tel:${esc(c.phone.replace(/[^\d+]/g,''))}">打電話</a>`;
+  if(c.line)h+=`<a class="btn sm" href="https://line.me/R/ti/p/~${encodeURIComponent(c.line)}" target="_blank" rel="noopener">LINE</a>`;
+  return h;
+}
+
+/* ---------- views ---------- */
+function render(){
+  $('n-home').setAttribute('aria-current',ui.view==='home'||ui.view==='proj'?'page':'false');
+  $('n-people').setAttribute('aria-current',ui.view==='people'?'page':'false');
+  $('n-more').setAttribute('aria-current',ui.view==='more'?'page':'false');
+  const app=$('app');
+  if(!ready){app.innerHTML='<p class="muted">載入中…</p>';$('fab').hidden=true;return}
+  if(ui.view==='proj'&&!P())ui.view='home';
+  $('fab').hidden=ui.view==='more';
+  app.innerHTML=ui.view==='home'?vHome():ui.view==='proj'?vProj():ui.view==='people'?vPeople():vMore();
+  window.claude?.hot?.snapshot?.(()=>({ui}));
+}
+function vHome(){
+  const ps=Object.values(S.projects).sort((a,b)=>(b.created||0)-(a.created||0));
+  if(!ps.length)return`<div class="card empty"><h2>還沒有翻修專案</h2><p class="muted">先看一個範例，或直接建立你自己的專案。</p><div class="row" style="justify-content:center"><button class="btn pri" data-a="sample">載入範例專案</button><button class="btn" data-a="newp">新增空白專案</button></div></div>`;
+  return`<h2>我的專案</h2>`+ps.map(p=>{const s=sums(p),pct=p.budget?Math.min(100,s.proj/p.budget*100):0,over=p.budget&&s.proj>p.budget;
+    return`<button class="card pc" data-a="open" data-id="${esc(p.id)}"><div class="row"><h3 class="sp">${esc(p.name)}</h3><span class="tag">${s.done}/${s.n} 工序完成</span></div>
+    <div class="muted">${esc(p.address)}</div>
+    <div class="row" style="margin:8px 0 4px"><span class="num">預計 ${nt(s.proj)}</span><span class="sp"></span><span class="muted num">預算 ${nt(p.budget)}</span></div>
+    <div class="bar"><i class="${over?'over':''}" style="width:${pct}%"></i></div></button>`}).join('');
+}
+function vProj(){
+  const p=P();
+  const tabs=['總覽','預算','工序','付款'];
+  let h=`<div class="row" style="margin-bottom:6px"><button class="btn sm" data-a="home">← 專案</button><span class="sp"></span><button class="btn sm" data-a="editp">專案設定</button></div>
+  <h2 style="margin-bottom:2px">${esc(p.name)}</h2><div class="muted" style="margin-bottom:10px">${esc(p.address)}</div>
+  <div class="tabs">${tabs.map(t=>`<button aria-pressed="${ui.tab===t}" data-a="tab" data-t="${t}">${t}</button>`).join('')}</div>`;
+  return h+({'總覽':tOver,'預算':tBudget,'工序':tStages,'付款':tPays}[ui.tab])(p);
+}
+function tOver(p){
+  const s=sums(p),left=p.budget-s.proj;
+  const next=p.stages.find(x=>x.status!=2);
+  const due=p.pays.filter(x=>!x.paid).sort((a,b)=>(a.due||'9').localeCompare(b.due||'9')).slice(0,3);
+  const byT={};p.items.forEach(i=>{const k=i.trade;byT[k]=byT[k]||{est:0,act:0};byT[k].est+=+i.est||0;byT[k].act+=+(i.act||0)});
+  const mx=Math.max(1,...Object.values(byT).map(v=>Math.max(v.est,v.act)));
+  return`<div class="card"><div class="muted">照目前報價，整體預計花費</div><div class="big num">${nt(s.proj)}</div>
+  <div class="muted" style="margin:4px 0 8px">預算 ${nt(p.budget)}，${left>=0?`<span class="pos">還剩 ${nt(left)}</span>`:`<span class="neg">超出 ${nt(-left)}</span>`}</div>
+  <div class="bar"><i class="${left<0?'over':''}" style="width:${p.budget?Math.min(100,s.proj/p.budget*100):0}%"></i></div></div>
+  <div class="grid2" style="margin-bottom:12px"><div class="stat"><div class="k">已付款</div><div class="v num">${nt(s.paid)}</div></div><div class="stat"><div class="k">待付款</div><div class="v num">${nt(s.unpaid)}</div></div>
+  <div class="stat"><div class="k">原始預估</div><div class="v num">${nt(s.est)}</div></div><div class="stat"><div class="k">工序進度</div><div class="v">${s.done} / ${s.n}</div></div></div>
+  ${next?`<div class="card"><div class="muted">下一步</div><div class="row"><h3 class="sp">${esc(next.name)}</h3><span class="tag">${esc(next.start||'')}</span></div>${next.contact&&S.contacts[next.contact]?`<div class="row" style="margin-top:8px"><span class="sp">${esc(cname(next.contact))}・${esc(next.trade)}</span>${callBtns(S.contacts[next.contact])}</div>`:''}</div>`:''}
+  ${due.length?`<div class="card"><h3>接下來要付的錢</h3><ul class="list">${due.map(x=>`<li><span class="sp">${esc(x.label)}・${esc(x.kind)}<br><span class="muted">${esc(cname(x.contact))} ${esc(x.due||'')}</span></span><span class="num">${nt(x.amount)}</span></li>`).join('')}</ul></div>`:''}
+  <div class="card"><h3>各工種預估與實際</h3><p class="muted" style="margin:2px 0 6px">藍條是已談定的金額，黑線是原本預估</p>
+  ${Object.entries(byT).map(([t,v])=>`<div style="margin:10px 0"><div class="row"><span class="sp">${esc(t)}</span><span class="num muted">${v.act?nt(v.act):'未定'} / ${nt(v.est)}</span></div><div class="bar"><i class="${v.act>v.est?'over':''}" style="width:${v.act/mx*100}%"></i><b style="left:${v.est/mx*100}%"></b></div></div>`).join('')}</div>`;
+}
+function tBudget(p){
+  if(!p.items.length)return`<div class="card empty muted">還沒有工項，按右下角 ＋ 新增</div>`;
+  const g={};p.items.forEach(i=>(g[i.trade]=g[i.trade]||[]).push(i));
+  const order=[...TRADES,...Object.keys(g).filter(t=>!TRADES.includes(t))];
+  return`<p class="muted">「實際」填談定的報價；沒填的先用預估計算。點一筆可以修改。</p>`+order.filter(t=>g[t]).map(t=>{const a=g[t];const e=a.reduce((x,y)=>x+(+y.est||0),0);
+    return`<div class="trade-h"><span>${esc(t)}</span><span class="num">${nt(e)}</span></div><div class="card" style="padding:4px 14px"><ul class="list">${a.map(i=>{const d=i.act?i.act-i.est:0;
+    return`<li data-a="edititem" data-id="${esc(i.id)}" style="cursor:pointer"><span class="sp">${esc(i.name)}<br><span class="muted">${esc(cname(i.contact)||'未指定師傅')}</span></span><span class="num" style="text-align:end">${i.act?nt(i.act):'<span class="muted">未定</span>'}<br><span class="muted">預估 ${nt(i.est)}${d?` <span class="${d>0?'neg':'pos'}">${d>0?'+':''}${nt(d).replace('$-','-$')}</span>`:''}</span></span></li>`}).join('')}</ul></div>`}).join('');
+}
+function tStages(p){
+  if(!p.stages.length)return`<div class="card empty muted">還沒有工序。<br><button class="btn" data-a="stdstages" style="margin-top:10px">套用老屋翻修常見順序</button></div>`;
+  return`<p class="muted">老屋大致順序：拆除 → 水電配管 → 防水 → 泥作 → 鋁窗 → 木作 → 油漆 → 設備安裝 → 清潔驗收。點狀態可以切換。</p><div class="card" style="padding:4px 14px"><ul class="list">${p.stages.map((s,n)=>`<li>
+  <div class="sp" data-a="editstage" data-id="${esc(s.id)}" style="cursor:pointer"><b>${n+1}. ${esc(s.name)}</b><br><span class="muted">${esc(s.trade)}${s.contact?'・'+esc(cname(s.contact)):''}${s.start?'・'+esc(s.start.slice(5))+(s.end?'～'+esc(s.end.slice(5)):''):''}</span></div>
+  <button class="st s${s.status}" data-a="cyc" data-id="${esc(s.id)}">${STAT[s.status]}</button>
+  <div style="display:flex;flex-direction:column;gap:2px"><button class="btn sm" aria-label="往上移" data-a="up" data-id="${esc(s.id)}" ${n?'':'disabled'}>↑</button><button class="btn sm" aria-label="往下移" data-a="dn" data-id="${esc(s.id)}" ${n<p.stages.length-1?'':'disabled'}>↓</button></div></li>`).join('')}</ul></div>`;
+}
+function tPays(p){
+  if(!p.pays.length)return`<div class="card empty muted">還沒有付款紀錄，按右下角 ＋ 新增</div>`;
+  const s=sums(p);
+  const a=[...p.pays].sort((x,y)=>(x.paid-y.paid)||(x.due||'9').localeCompare(y.due||'9'));
+  const t=today();
+  return`<div class="grid2" style="margin-bottom:12px"><div class="stat"><div class="k">已付</div><div class="v num">${nt(s.paid)}</div></div><div class="stat"><div class="k">待付</div><div class="v num">${nt(s.unpaid)}</div></div></div>
+  <div class="card" style="padding:4px 14px"><ul class="list">${a.map(x=>{const late=!x.paid&&x.due&&x.due<t;
+  return`<li><label class="cbx" style="margin:0"><input type="checkbox" data-a="paid" data-id="${esc(x.id)}" ${x.paid?'checked':''} aria-label="已付款"></label>
+  <span class="sp" data-a="editpay" data-id="${esc(x.id)}" style="cursor:pointer">${esc(x.label)} <span class="tag">${esc(x.kind)}</span><br><span class="muted">${esc(cname(x.contact)||'')} ${x.due?esc(x.due):''}${late?' <span class="neg">已過期</span>':''}</span></span>
+  <span class="num" style="${x.paid?'opacity:.55':''}">${nt(x.amount)}</span></li>`}).join('')}</ul></div>`;
+}
+function vPeople(){
+  const all=Object.values(S.contacts);
+  const trades=['全部',...TRADES.filter(t=>all.some(c=>c.trade===t))];
+  const q=ui.q.trim();
+  const list=all.filter(c=>(ui.trade==='全部'||c.trade===ui.trade)&&(!q||(c.name+c.trade+c.note+c.phone).includes(q))).sort((a,b)=>TRADES.indexOf(a.trade)-TRADES.indexOf(b.trade));
+  return`<h2>師傅通訊錄</h2><input id="q" type="search" placeholder="搜尋名字、工種、備註" value="${esc(ui.q)}" style="margin-bottom:10px">
+  <div class="tabs">${trades.map(t=>`<button aria-pressed="${ui.trade===t}" data-a="ft" data-t="${esc(t)}">${esc(t)}</button>`).join('')}</div>
+  ${list.length?list.map(c=>`<div class="card"><div class="row"><h3 class="sp" data-a="editc" data-id="${esc(c.id)}" style="cursor:pointer">${esc(c.name)}</h3><span class="tag">${esc(c.trade)}</span></div>
+  <div class="muted num">${esc(c.phone)}${c.line?'・LINE '+esc(c.line):''}</div>${c.note?`<div class="muted">${esc(c.note)}</div>`:''}
+  <div class="row" style="margin-top:8px">${callBtns(c)}<span class="sp"></span><button class="btn sm" data-a="editc" data-id="${esc(c.id)}">編輯</button></div></div>`).join(''):`<div class="card empty muted">${all.length?'沒有符合的師傅':'還沒有師傅，按右下角 ＋ 新增'}</div>`}
+  <p class="muted">打電話和 LINE 按鈕在某些瀏覽器打不開，號碼也列在上面可以自己撥。</p>`;
+}
+function vMore(){
+  return`<h2>備份與搬家</h2><div class="card"><p>${mode==='db'?'你的資料存在你的 Claude 帳號裡，只有你看得到。':window.Capacitor?'你的資料只存在這台手機的 app 裡，刪除 app 就會不見，建議常備份。':'你的資料目前只存在這台手機的瀏覽器裡，清除瀏覽資料就會不見，建議常備份。'}</p>
+  <div class="row"><button class="btn pri" data-a="copy">複製全部資料</button><button class="btn" data-a="imp">貼上資料匯入</button></div>
+  <p class="muted" style="margin-bottom:0">複製後貼到記事本保存；要搬到別的裝置時，用「貼上資料匯入」。</p></div>
+  <div class="card"><h3>關於這個雛形</h3><p class="muted" style="margin-bottom:0">這是第一版試用，範例裡的師傅和電話都是假的。手機 app、網頁版和 Claude 裡的版本資料各自分開存，要搬資料請用上面的複製和匯入。</p></div>`;
+}
+
+/* ---------- forms ---------- */
+let onSave=null,onDel=null;
+function openForm(title,fields,save,del){
+  const f=$('sf');
+  f.innerHTML=`<div class="row"><h2 class="sp" style="margin:0">${esc(title)}</h2><button type="button" class="btn sm" data-a="close">取消</button></div>`+
+  fields.map(x=>{const id='f_'+x.k,v=x.v??'';
+    if(x.type==='select')return`<label for="${id}">${x.label}</label><select id="${id}">${x.opts.map(o=>{const [val,lab]=Array.isArray(o)?o:[o,o];return`<option value="${esc(val)}" ${String(val)===String(v)?'selected':''}>${esc(lab)}</option>`}).join('')}</select>`;
+    if(x.type==='check')return`<label class="cbx" style="margin-top:14px"><input type="checkbox" id="${id}" ${v?'checked':''}>${x.label}</label>`;
+    if(x.type==='area')return`<label for="${id}">${x.label}</label><textarea id="${id}">${esc(v)}</textarea>`;
+    return`<label for="${id}">${x.label}</label><input id="${id}" type="${x.type||'text'}" ${x.type==='number'?'inputmode="numeric" min="0" step="1"':''} value="${esc(v)}" ${x.req?'required':''} placeholder="${esc(x.ph||'')}">`}).join('')+
+  `<div class="row" style="margin-top:18px">${del?'<button type="button" class="btn dang" data-a="del">刪除</button>':''}<span class="sp"></span><button class="btn pri" type="submit">儲存</button></div>`;
+  onSave=()=>{const o={};fields.forEach(x=>{const e=$('f_'+x.k);o[x.k]=x.type==='check'?e.checked:x.type==='number'?(+e.value||0):e.value.trim()});save(o)};
+  onDel=del;
+  $('sheet').hidden=false;
+  setTimeout(()=>f.querySelector('input,select,textarea')?.focus(),50);
+}
+function closeForm(){$('sheet').hidden=true;$('sf').innerHTML='';render()}
+const cOpts=trade=>[['','（未指定）'],...Object.values(S.contacts).sort((a,b)=>(b.trade===trade)-(a.trade===trade)).map(c=>[c.id,c.name+'・'+c.trade])];
+const tOpts=v=>TRADES.includes(v)||!v?TRADES:[v,...TRADES];
+
+function formProject(p){
+  openForm(p?'專案設定':'新增專案',[
+    {k:'name',label:'專案名稱',v:p?.name,req:1,ph:'例如：老家透天翻修'},
+    {k:'address',label:'地點或說明',v:p?.address,ph:'例如：30 坪、四樓公寓'},
+    {k:'budget',label:'總預算（元）',type:'number',v:p?.budget},
+    {k:'start',label:'預計開工日',type:'date',v:p?.start||today()}],
+  o=>{if(!o.name)return;let id=p?.id;
+    if(p)Object.assign(p,o);else{id=uid('p');S.projects[id]={id,...o,items:[],stages:[],pays:[],created:Date.now()};ui.view='proj';ui.pid=id;ui.tab='總覽'}
+    save('p',id);closeForm()},
+  p?()=>{if(!confirmDel())return;delete S.projects[p.id];save('p',p.id);ui.view='home';closeForm()}:null);
+}
+function confirmDel(){const b=document.querySelector('[data-a=del]');if(b.dataset.sure)return true;b.dataset.sure=1;b.textContent='再按一次確認刪除';return false}
+function formItem(i){const p=P();
+  openForm(i?'修改工項':'新增工項',[
+    {k:'trade',label:'工種',type:'select',opts:tOpts(i?.trade),v:i?.trade||'水電'},
+    {k:'name',label:'工項內容',v:i?.name,req:1,ph:'例如：全室電線更新'},
+    {k:'est',label:'預估金額（元）',type:'number',v:i?.est},
+    {k:'act',label:'實際／談定金額（元，還沒定就空著）',type:'number',v:i?.act||''},
+    {k:'contact',label:'負責師傅',type:'select',opts:cOpts(i?.trade),v:i?.contact||''},
+    {k:'note',label:'備註',type:'area',v:i?.note}],
+  o=>{if(!o.name)return;if(i)Object.assign(i,o);else p.items.push({id:uid('i'),...o});save('p',p.id);closeForm()},
+  i?()=>{if(!confirmDel())return;p.items=p.items.filter(x=>x!==i);save('p',p.id);closeForm()}:null);
+}
+function formStage(s){const p=P();
+  openForm(s?'修改工序':'新增工序',[
+    {k:'name',label:'工序名稱',v:s?.name,req:1,ph:'例如：水電配管'},
+    {k:'trade',label:'工種',type:'select',opts:tOpts(s?.trade),v:s?.trade||'水電'},
+    {k:'status',label:'狀態',type:'select',opts:STAT.map((t,n)=>[n,t]),v:s?.status??0},
+    {k:'start',label:'開始日',type:'date',v:s?.start},
+    {k:'end',label:'結束日',type:'date',v:s?.end},
+    {k:'contact',label:'負責師傅',type:'select',opts:cOpts(s?.trade),v:s?.contact||''}],
+  o=>{if(!o.name)return;o.status=+o.status;if(s)Object.assign(s,o);else p.stages.push({id:uid('s'),...o});save('p',p.id);closeForm()},
+  s?()=>{if(!confirmDel())return;p.stages=p.stages.filter(x=>x!==s);save('p',p.id);closeForm()}:null);
+}
+function formPay(x){const p=P();
+  openForm(x?'修改付款':'新增付款',[
+    {k:'label',label:'付款項目',v:x?.label,req:1,ph:'例如：水電工程'},
+    {k:'kind',label:'類型',type:'select',opts:KINDS,v:x?.kind||'訂金'},
+    {k:'amount',label:'金額（元）',type:'number',v:x?.amount},
+    {k:'due',label:'約定付款日',type:'date',v:x?.due},
+    {k:'contact',label:'付給誰',type:'select',opts:cOpts(''),v:x?.contact||''},
+    {k:'paid',label:'已付款',type:'check',v:x?.paid}],
+  o=>{if(!o.label)return;if(x)Object.assign(x,o);else p.pays.push({id:uid('y'),...o});save('p',p.id);closeForm()},
+  x?()=>{if(!confirmDel())return;p.pays=p.pays.filter(y=>y!==x);save('p',p.id);closeForm()}:null);
+}
+function formContact(c){
+  openForm(c?'修改師傅資料':'新增師傅',[
+    {k:'name',label:'稱呼',v:c?.name,req:1,ph:'例如：陳師傅'},
+    {k:'trade',label:'工種',type:'select',opts:tOpts(c?.trade),v:c?.trade||'水電'},
+    {k:'phone',label:'電話',type:'tel',v:c?.phone,ph:'09xx-xxx-xxx'},
+    {k:'line',label:'LINE ID',v:c?.line,ph:'對方的 LINE ID'},
+    {k:'note',label:'備註（報價、誰介紹、配合狀況）',type:'area',v:c?.note}],
+  o=>{if(!o.name)return;let id=c?.id;if(c)Object.assign(c,o);else{id=uid('c');S.contacts[id]={id,...o}}save('c',id);closeForm()},
+  c?()=>{if(!confirmDel())return;delete S.contacts[c.id];save('c',c.id);closeForm()}:null);
+}
+function formImport(){
+  openForm('貼上資料匯入',[{k:'j',label:'貼上之前「複製全部資料」得到的內容',type:'area'}],o=>{
+    try{const j=JSON.parse(o.j);if(!j.projects||!j.contacts)throw 0;
+      for(const p of Object.values(j.projects)){if(!p.id)continue;S.projects[p.id]={items:[],stages:[],pays:[],...p};save('p',p.id)}
+      for(const c of Object.values(j.contacts)){if(!c.id)continue;S.contacts[c.id]=c;save('c',c.id)}
+      toast('匯入完成');ui.view='home';closeForm();
+    }catch(e){toast('看不懂這段資料，請確認是完整複製的')}
+  });
+}
+const STD=[['丈量、確認平面圖','設計/申請'],['申請（社區、管委會、必要的許可）','設計/申請'],['拆除＋清運','拆除'],['結構檢查與補強','結構補強'],['水電配管','水電'],['防水層','防水抓漏'],['泥作打底、貼磚','泥作'],['安裝鋁窗','鋁窗門'],['木作天花、櫃體','木作'],['油漆','油漆'],['系統櫃、廚具','廚具'],['衛浴設備','衛浴'],['冷氣、燈具、面板','冷氣'],['細清、驗收','清潔']];
+
+/* ---------- events ---------- */
+document.addEventListener('click',e=>{
+  const t=e.target.closest('[data-a]');if(!t)return;
+  const a=t.dataset.a,id=t.dataset.id,p=P();
+  if(a==='paid')return;
+  const f=arr=>arr.find(x=>x.id===id);
+  switch(a){
+    case'sample':loadSample();break;
+    case'newp':formProject();break;
+    case'open':ui.view='proj';ui.pid=id;ui.tab='總覽';render();scrollTo(0,0);break;
+    case'home':ui.view='home';render();break;
+    case'editp':formProject(p);break;
+    case'tab':ui.tab=t.dataset.t;render();break;
+    case'edititem':formItem(f(p.items));break;
+    case'editstage':formStage(f(p.stages));break;
+    case'editpay':formPay(f(p.pays));break;
+    case'editc':formContact(S.contacts[id]);break;
+    case'cyc':{const s=f(p.stages);s.status=(s.status+1)%3;save('p',p.id);render();break}
+    case'up':case'dn':{const i=p.stages.findIndex(x=>x.id===id),j=a==='up'?i-1:i+1;if(j<0||j>=p.stages.length)break;[p.stages[i],p.stages[j]]=[p.stages[j],p.stages[i]];save('p',p.id);render();break}
+    case'stdstages':p.stages=STD.map(([name,trade])=>({id:uid('s'),name,trade,status:0,start:'',end:'',contact:''}));save('p',p.id);render();break;
+    case'ft':ui.trade=t.dataset.t;render();break;
+    case'close':closeForm();break;
+    case'del':onDel&&onDel();break;
+    case'copy':navigator.clipboard.writeText(JSON.stringify(S)).then(()=>toast('已複製，貼到記事本保存'),()=>toast('這裡不能自動複製'));break;
+    case'imp':formImport();break;
+  }
+});
+document.addEventListener('change',e=>{
+  if(e.target.dataset.a==='paid'){const p=P(),x=p.pays.find(y=>y.id===e.target.dataset.id);x.paid=e.target.checked;save('p',p.id);render()}
+});
+document.addEventListener('input',e=>{if(e.target.id==='q'){ui.q=e.target.value;const pos=e.target.selectionStart;render();const q=$('q');q.focus();q.setSelectionRange(pos,pos)}});
+$('sf').addEventListener('submit',e=>{e.preventDefault();onSave&&onSave()});
+$('sheet').addEventListener('click',e=>{if(e.target.id==='sheet')closeForm()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('sheet').hidden)closeForm()});
+$('fab').onclick=()=>{
+  if(!ready)return;
+  if(ui.view==='home')formProject();
+  else if(ui.view==='people')formContact();
+  else if(ui.view==='proj')({'預算':()=>formItem(),'工序':()=>formStage(),'付款':()=>formPay(),'總覽':()=>formItem()}[ui.tab])();
+};
+$('n-home').onclick=()=>{ui.view='home';render();scrollTo(0,0)};
+$('n-people').onclick=()=>{ui.view='people';render();scrollTo(0,0)};
+$('n-more').onclick=()=>{ui.view='more';render();scrollTo(0,0)};
+
+const h=window.claude?.hot;
+if(h&&h.ready)h.ready(d=>{if(d&&d.ui)ui={...ui,...d.ui};boot()});else boot();
+}
+</script>
+<script>if('serviceWorker' in navigator&&!window.Capacitor&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{})</script>
+</body>
+</html>
