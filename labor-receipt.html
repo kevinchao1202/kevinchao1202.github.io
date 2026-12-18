@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>免費勞報單產生器｜自動算扣繳和二代健保｜實拿</title>
+<meta name="description" content="填好金額，自動算 10% 扣繳所得稅和 2.11% 二代健保補充保費，直接印出勞務報酬單或存成 PDF。免費、不用註冊，資料只在你的裝置上。">
+<meta name="theme-color" content="#00a862">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="upload-13b7f3dc99ddc8c2.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="upload-51568fdc5ddca25f.png">
+<script>(function(){try{var q=new URLSearchParams(location.search);if(q.get('src')==='play'||document.referrer.indexOf('android-app://')===0)sessionStorage.setItem('shina-play','1');if(sessionStorage.getItem('shina-play')==='1')document.documentElement.classList.add('play');}catch(e){}})();</script>
+<style>
+@font-face{font-family:"Space Grotesk";font-style:normal;font-weight:500;font-display:swap;src:url(upload-e6e673200ca78f5d.woff2) format("woff2")}
+@font-face{font-family:"Space Grotesk";font-style:normal;font-weight:700;font-display:swap;src:url(upload-07f9f4b8ab2b9ec8.woff2) format("woff2")}
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#07130d);--ink:light-dark(#0b0b10,#e9f5ee);--sub:light-dark(#4a5550,#a9bfb3);
+--band:light-dark(#00a862,#0d4a2e);--bandink:light-dark(#04140b,#eafaf2);
+--mist:light-dark(#eafaf2,#0c1d15);--card:light-dark(#ffffff,#0f2219);--line:light-dark(#d6e6dc,#24402f);
+--acc:light-dark(#00a862,#3fd08d);--warn:light-dark(#b3261e,#ff8a80)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;overflow-x:clip}
+.num,h1,h2{font-family:"Space Grotesk","Noto Sans TC",system-ui,sans-serif}
+.play .web-only{display:none!important}
+a{color:inherit}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1100px;margin:0 auto}
+nav{position:sticky;top:0;z-index:5;background:var(--band);color:var(--bandink)}
+nav .wrap{display:flex;align-items:center;gap:20px;padding:10px max(5vw,16px);max-width:none}
+.logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:20px;text-decoration:none}
+.links{display:flex;gap:18px;margin-inline-start:auto;white-space:nowrap}
+.links a{text-decoration:none;font-size:15px;padding:10px 0}
+.hero{background:var(--band);color:var(--bandink);padding-bottom:28px}
+h1{font-size:clamp(30px,4.6vw,46px);line-height:1.1;margin:0 0 12px}
+h2{font-size:22px;margin:0 0 12px}
+.lead{font-size:18px;max-width:36em;margin:0}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,3vw,40px);align-items:start}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:clamp(16px,2.4vw,26px)}
+fieldset{border:0;padding:0;margin:0 0 18px}
+legend{font-weight:700;font-size:17px;margin-bottom:8px}
+label.f{display:block;margin-bottom:12px;font-size:15px;color:var(--sub)}
+label.f span{display:block;margin-bottom:4px}
+input[type=text],input[type=number],input[type=date],textarea,select{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;min-height:46px}
+textarea{min-height:64px;resize:vertical}
+input:focus-visible,select:focus-visible,textarea:focus-visible,.btn:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+@media(max-width:520px){.two{grid-template-columns:1fr}}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 22px;border-radius:12px;border:0;font:inherit;font-weight:700;cursor:pointer;text-decoration:none}
+.btn.pri{background:var(--acc);color:#04140b}
+.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px}
+.note{font-size:13px;color:var(--sub);margin:6px 0 0}
+.sum{display:grid;gap:6px;margin:0 0 16px}
+.sum div{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);padding:6px 0}
+.sum b{font-family:"Space Grotesk",system-ui,sans-serif}
+.sum .net{font-size:20px;color:var(--acc);border-bottom:0}
+.why{font-size:14px;color:var(--sub);margin:0 0 6px}
+.promo{margin-top:20px;border:1.5px solid var(--acc);border-radius:16px;padding:16px 18px}
+.promo h3{margin:0 0 4px;font-size:17px}
+.promo p{margin:0 0 10px;font-size:15px;color:var(--sub)}
+/* the receipt itself */
+.paper{background:#fff;color:#111;border:1px solid #c9d3cd;border-radius:6px;padding:22px 22px 26px;font-size:14px;line-height:1.5;color-scheme:light}
+.paper h2{text-align:center;font-size:22px;letter-spacing:.3em;margin:0 0 4px;color:#111}
+.paper .meta{display:flex;justify-content:space-between;font-size:13px;margin-bottom:10px;color:#333}
+.paper table{width:100%;border-collapse:collapse;table-layout:fixed}
+.paper th,.paper td{border:1px solid #333;padding:6px 8px;vertical-align:top;text-align:left;word-break:break-all}
+.paper th{width:26%;background:#f3f6f4;font-weight:600}
+.paper td.r{text-align:right;font-family:"Space Grotesk",system-ui,sans-serif}
+.paper .sign{height:64px}
+.paper .foot{font-size:12px;color:#444;margin-top:10px}
+.blank{color:#999}
+footer{border-top:1px solid var(--line)}
+footer p{font-size:13px;color:var(--sub);max-width:60em}
+@media print{
+  @page{size:A4;margin:14mm}
+  body{background:#fff}
+  nav,.hero,.no-print,footer{display:none!important}
+  .band{padding:0}
+  .grid{display:block}
+  .paper{border:0;padding:0;font-size:13pt}
+  .paper h2{font-size:20pt}
+}
+</style>
+</head>
+<body>
+
+<nav aria-label="主選單">
+  <div class="wrap">
+    <a class="logo" href="./">
+      <svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect width="30" height="30" rx="8" fill="currentColor"/><path d="M8 20h14M8 15h9M8 10h14" stroke="var(--band)" stroke-width="2.6" stroke-linecap="round"/></svg>
+      實拿
+    </a>
+    <div class="links">
+      <a href="./#quote">扣繳試算</a>
+      <a href="./#filing">報稅試算</a>
+    </div>
+  </div>
+</nav>
+
+<header class="hero band">
+  <div class="wrap">
+    <h1>免費勞報單產生器</h1>
+    <p class="lead">填好給付金額，自動算出要先扣的 10% 所得稅和 2.11% 二代健保補充保費，直接印出勞務報酬單或存成 PDF。不用註冊，你填的資料只在這台裝置上，不會傳出去，也不會存起來。</p>
+  </div>
+</header>
+
+<main class="band">
+  <div class="wrap grid">
+    <form class="card no-print" id="f" autocomplete="off" onsubmit="return false">
+      <fieldset>
+        <legend>這筆錢</legend>
+        <label class="f"><span>給付總額（新台幣，含稅）</span><input type="number" id="amt" inputmode="numeric" min="0" step="1" value="30000"></label>
+        <label class="f"><span>所得類別</span>
+          <select id="type">
+            <option value="9A">9A 執行業務所得（設計、程式、翻譯等）</option>
+            <option value="9B">9B 稿費、版稅、講演鐘點費</option>
+            <option value="50">50 兼職薪資</option>
+          </select></label>
+        <label class="f"><span>所得人的健保身分</span>
+          <select id="nhi">
+            <option value="n">一般</option>
+            <option value="union">在職業工會投保（免扣補充保費）</option>
+            <option value="low">低收入戶（免扣補充保費）</option>
+            <option value="mid">中低收入戶、領身障生活補助</option>
+            <option value="none">不扣補充保費（例如所得人在給付單位投保）</option>
+          </select></label>
+        <label class="f"><span>工作內容</span><textarea id="work" placeholder="例如：12 月官網改版設計"></textarea></label>
+        <div class="two">
+          <label class="f"><span>工作期間</span><input type="text" id="period" placeholder="例如：2026/12/1–12/15"></label>
+          <label class="f"><span>給付日期</span><input type="date" id="date"></label>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>給付單位（付錢的人）</legend>
+        <div class="two">
+          <label class="f"><span>名稱</span><input type="text" id="payer"></label>
+          <label class="f"><span>統一編號（選填）</span><input type="text" id="payerId" inputmode="numeric"></label>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>所得人（收錢的人）</legend>
+        <p class="note" style="margin:0 0 10px">下面幾欄可以留白，印出來再手寫。</p>
+        <div class="two">
+          <label class="f"><span>姓名</span><input type="text" id="name"></label>
+          <label class="f"><span>身分證統一編號</span><input type="text" id="pid" autocapitalize="characters"></label>
+        </div>
+        <label class="f"><span>戶籍地址</span><input type="text" id="addr"></label>
+        <div class="two">
+          <label class="f"><span>聯絡電話</span><input type="text" id="tel" inputmode="tel"></label>
+          <label class="f"><span>匯款帳戶（選填）</span><input type="text" id="bank" placeholder="銀行、分行、帳號"></label>
+        </div>
+      </fieldset>
+      <div class="actions">
+        <button class="btn pri" type="button" id="print">印出或存成 PDF</button>
+        <button class="btn ghost" type="button" id="clear">全部清空</button>
+      </div>
+      <p class="note">存 PDF：按「印出或存成 PDF」，印表機選「另存為 PDF」。手機也一樣，在列印畫面選存成 PDF。</p>
+
+      <div class="promo web-only">
+        <h3>一整年的勞報單，用試算表一起記</h3>
+        <p>每筆收入記一列，自動算扣繳、補充保費和實拿，5 月報稅前直接對帳。</p>
+        <a class="btn pri" href="./#tools">看接案收入試算表</a>
+      </div>
+    </form>
+
+    <section aria-labelledby="pv">
+      <h2 id="pv" class="no-print">預覽</h2>
+      <div class="sum no-print" aria-live="polite">
+        <div><span>給付總額</span><b id="s-gross">0</b></div>
+        <div><span>代扣所得稅</span><b id="s-tax">0</b></div>
+        <div><span>代扣補充保費</span><b id="s-nhi">0</b></div>
+        <div class="net"><span>實際付給所得人</span><b id="s-net">0</b></div>
+      </div>
+      <p class="why no-print" id="why"></p>
+
+      <div class="paper" id="paper">
+        <h2>勞務報酬單</h2>
+        <div class="meta"><span>給付日期：<span id="p-date"></span></span><span>所得類別：<span id="p-type"></span></span></div>
+        <table>
+          <tr><th>給付單位</th><td id="p-payer"></td></tr>
+          <tr><th>統一編號</th><td id="p-payerId"></td></tr>
+          <tr><th>工作內容</th><td id="p-work"></td></tr>
+          <tr><th>工作期間</th><td id="p-period"></td></tr>
+          <tr><th>給付總額</th><td class="r" id="p-gross"></td></tr>
+          <tr><th>金額大寫</th><td id="p-cn"></td></tr>
+          <tr><th>代扣所得稅</th><td class="r" id="p-tax"></td></tr>
+          <tr><th>代扣補充保費</th><td class="r" id="p-nhi"></td></tr>
+          <tr><th>實付金額</th><td class="r" id="p-net"></td></tr>
+          <tr><th>所得人姓名</th><td id="p-name"></td></tr>
+          <tr><th>身分證統一編號</th><td id="p-pid"></td></tr>
+          <tr><th>戶籍地址</th><td id="p-addr"></td></tr>
+          <tr><th>聯絡電話</th><td id="p-tel"></td></tr>
+          <tr><th>匯款帳戶</th><td id="p-bank"></td></tr>
+          <tr><th>所得人簽章</th><td class="sign"></td></tr>
+        </table>
+        <p class="foot">本人確實提供上述勞務並收到上列實付金額。代扣所得稅依各類所得扣繳率標準，補充保費依二代健保規定，以給付單位實際扣繳為準。</p>
+      </div>
+    </section>
+  </div>
+</main>
+
+<section class="band no-print">
+  <div class="wrap">
+    <h2>怎麼算的</h2>
+    <ul>
+      <li>9A 執行業務、9B 稿費講演：先扣給付額的 10% 所得稅（元以下捨去）。算出來的稅不超過 2,000 元就不扣，所以單次給付 20,010 元起才扣。</li>
+      <li>50 兼職薪資：單次給付達 90,501 元才扣 5%（115 年度起扣標準）。</li>
+      <li>補充保費 2.11%（元以下四捨五入）：9A、9B 單次達 20,000 元才扣；兼職薪資單次達基本工資 29,500 元才扣。中低收入戶、領身障生活補助者的執行業務收入，門檻是 29,500 元。在職業工會投保、低收入戶不扣。單次超過 1,000 萬元的部分不計。</li>
+      <li>只適用台灣居住者（一年在台灣住滿 183 天）。非居住者的扣繳率不同，這裡沒算。</li>
+    </ul>
+    <p class="note">依 2026 年 12 月財政部、健保署公開資料整理，規定以官方公告為準。完整來源在<a href="./#rules">實拿首頁的「用到的規定」</a>。</p>
+  </div>
+</section>
+
+<footer class="band">
+  <div class="wrap">
+    <p>這是記帳與試算工具，不是稅務、會計或法律建議，也不是政府或事務所網站。實際扣繳以給付單位的扣繳憑單和國稅局、健保署核定為準。</p>
+    <p><a href="./">回到實拿首頁</a>　<a href="privacy.html">隱私權政策</a></p>
+  </div>
+</footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const fmt=n=>'NT$ '+Math.round(n).toLocaleString('zh-TW');
+const TYPES={'9A':'9A 執行業務所得','9B':'9B 稿費、版稅、講演','50':'50 兼職薪資'};
+function pay(q,t,s){
+  let tax=0,nhi=0;
+  if(t==='50'){if(q>=90501)tax=Math.floor(q*0.05);}
+  else{const x=Math.floor(q*0.1);if(x>2000)tax=x;}
+  const ex=s==='union'||s==='low'||s==='none';
+  const thr=t==='50'?29500:(s==='mid'?29500:20000);
+  if(!ex&&q>=thr)nhi=Math.round(Math.min(q,1e7)*0.0211);
+  return{tax,nhi,net:q-tax-nhi};
+}
+function cn(n){
+  n=Math.floor(n);if(n===0)return'新台幣零元整';
+  const d='零壹貳參肆伍陸柒捌玖',u=['','拾','佰','仟'],big=['','萬','億','兆'];
+  let s='',g=0,zero=false;
+  while(n>0){
+    const part=n%10000;n=Math.floor(n/10000);
+    if(part){
+      let t='',z=false;
+      for(let i=0,p=part;i<4;i++,p=Math.floor(p/10)){
+        const x=p%10;
+        if(x){t=d[x]+u[i]+(z?'零':'')+t;z=false;}else if(t)z=true;
+      }
+      s=t+big[g]+(zero?'零':'')+s;zero=part<1000&&n>0;
+    }else if(s)zero=true;
+    g++;
+  }
+  return'新台幣'+s+'元整';
+}
+const F=['payer','payerId','work','period','name','pid','addr','tel','bank'];
+function draw(){
+  const q=Math.max(0,Math.floor(Number($('amt').value)||0)),t=$('type').value,s=$('nhi').value,r=pay(q,t,s);
+  $('s-gross').textContent=fmt(q);$('s-tax').textContent=fmt(r.tax);$('s-nhi').textContent=fmt(r.nhi);$('s-net').textContent=fmt(r.net);
+  const why=[];
+  if(t==='50')why.push(r.tax?'兼職薪資單次達 90,501 元，扣 5% 所得稅。':'兼職薪資單次未達 90,501 元，不扣所得稅。');
+  else why.push(r.tax?'扣 10% 所得稅。':'算出的稅不超過 2,000 元（單次給付未達 20,010 元），不扣所得稅。');
+  if(s==='union'||s==='low')why.push('這個健保身分不扣補充保費。');
+  else if(s==='none')why.push('你選了不扣補充保費。');
+  else why.push(r.nhi?'扣 2.11% 補充保費。':'未達補充保費門檻，不扣。');
+  $('why').textContent=why.join('');
+  $('p-gross').textContent=fmt(q);$('p-cn').textContent=cn(q);$('p-tax').textContent=fmt(r.tax);$('p-nhi').textContent=fmt(r.nhi);$('p-net').textContent=fmt(r.net);
+  $('p-type').textContent=TYPES[t];
+  const dv=$('date').value;$('p-date').textContent=dv?dv.replace(/-/g,'/'):'＿＿＿＿';
+  for(const k of F){const v=$(k).value.trim(),c=$('p-'+k);c.textContent=v||' ';}
+}
+document.getElementById('f').addEventListener('input',draw);
+document.getElementById('f').addEventListener('change',draw);
+$('print').addEventListener('click',()=>{draw();window.print();});
+$('clear').addEventListener('click',()=>{for(const k of F)$(k).value='';$('amt').value='';$('date').value='';$('type').value='9A';$('nhi').value='n';draw();});
+draw();
+}
+</script>
+</body>
+</html>
